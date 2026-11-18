@@ -6,7 +6,7 @@
     "isr": "Decreto 45333-H (Tramos ISR 2026)",
     "creditos": "Ley 7092 art. 16",
     "sanciones": "Ley Constitutiva CCSS art. 44",
-    "sociedades": "Ley 7092 art. 19 (Personas Jurídicas)"
+    "sociedades": "Ley 7092 art. 15 + Decreto 45333-H (escala PYME 2026) · Ley 9428 (impuesto a las personas jurídicas)"
   },
 
   "regimenes": {
@@ -23,7 +23,7 @@
       "aplicaCCSS": true,
       "aplicaCreditos": true,
       "tramosISR": "tramosPersonaFisica",
-      "nota": "El salario consume el tramo exento. Los honorarios tributan desde el primer colón al 10%"
+      "nota": "Solo hay un mínimo exento y el salario lo usa primero. Los honorarios conservan solo el exento que el salario no usó; el resto tributa desde el primer colón al 10%"
     },
     "sociedadAnonima": {
       "nombre": "Sociedad Anónima (S.A.)",
@@ -31,8 +31,8 @@
       "aplicaCCSS": false,
       "aplicaCreditos": false,
       "tramosISR": "tramosPersonaJuridica",
-      "impuestoAnualFijo": 69000,
-      "nota": "Impuesto anual fijo de ₡69,000 + ISR sobre utilidades según tramos"
+      "impuestoAnualFijo": 115550,
+      "nota": "Impuesto a las personas jurídicas 2026 (Ley 9428, salario base ₡462.200): ₡115.550 con ingresos brutos < 120 salarios base; ₡138.660 entre 120 y 280; ₡231.100 con 280 o más; ₡69.330 si no está inscrita en el RUT. Más el ISR sobre utilidades"
     },
     "sociedadResponsabilidadLimitada": {
       "nombre": "Sociedad de Responsabilidad Limitada (S.R.L.)",
@@ -40,8 +40,8 @@
       "aplicaCCSS": false,
       "aplicaCreditos": false,
       "tramosISR": "tramosPersonaJuridica",
-      "impuestoAnualFijo": 69000,
-      "nota": "Mismos tramos ISR que S.A. pero con estructura legal distinta"
+      "impuestoAnualFijo": 115550,
+      "nota": "Mismos tramos ISR e impuesto a las personas jurídicas que la S.A., con estructura legal distinta"
     }
   },
 
@@ -132,30 +132,33 @@
         "label": "25%"
       }
     ],
+    "_notaPersonaJuridica": "La escala reducida (5/10/15/20%) solo aplica si la renta bruta anual es <= umbralRentaBrutaPyme. Si la supera, toda la renta neta paga tarifaGeneralPersonaJuridica (30%), no es un tramo más.",
+    "umbralRentaBrutaPyme": 119174000,
+    "tarifaGeneralPersonaJuridica": 0.30,
     "tramosPersonaJuridica": [
       {
         "desde": 0,
-        "hasta": 5000000,
+        "hasta": 5621000,
         "tasa": 0.05,
         "label": "5%"
       },
       {
-        "desde": 5000000,
-        "hasta": 7500000,
+        "desde": 5621000,
+        "hasta": 8433000,
         "tasa": 0.10,
         "label": "10%"
       },
       {
-        "desde": 7500000,
-        "hasta": 10000000,
-        "tasa": 0.20,
-        "label": "20%"
+        "desde": 8433000,
+        "hasta": 11243000,
+        "tasa": 0.15,
+        "label": "15%"
       },
       {
-        "desde": 10000000,
+        "desde": 11243000,
         "hasta": null,
-        "tasa": 0.30,
-        "label": "30%"
+        "tasa": 0.20,
+        "label": "20%"
       }
     ]
   },

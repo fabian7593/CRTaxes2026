@@ -114,7 +114,9 @@ export interface ISRResult {
  */
 export interface ISRConfig {
   tramosPersonaFisica: ISRTramo[];
-  tramosPersonaJuridica: ISRTramo[];
+  tramosPersonaJuridica: ISRTramo[];      // Reduced PYME scale (only if gross income <= umbralRentaBrutaPyme)
+  umbralRentaBrutaPyme?: number;          // Gross income cap for the reduced scale
+  tarifaGeneralPersonaJuridica?: number;  // Flat rate on net income above the cap
 }
 
 // ============================================================================

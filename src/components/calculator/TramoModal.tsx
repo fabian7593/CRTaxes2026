@@ -55,10 +55,14 @@ export function TramoModal({ isOpen, onClose, isrResult, regime }: TramoModalPro
             tu patrono.
           </p>
           <p>
-            Por lo tanto, cuando declarás el D-101 como persona física con actividad lucrativa, 
-            los ingresos de servicios profesionales se suman al salario para ubicarte en el 
-            tramo correcto, pero el exento ya fue aprovechado. Los honorarios tributan en el 
-            tramo que corresponda según la suma total de ambos ingresos (salario + servicios).
+            Por lo tanto, cuando declarás el D-101 como persona física con actividad lucrativa,
+            los honorarios solo conservan la parte del exento que el salario no usó. El resto
+            tributa desde el primer colón al 10%, y luego siguen los tramos de 15%, 20% y 25%
+            con sus montos normales. El salario no se suma a los honorarios para subir de tramo.
+          </p>
+          <p>
+            Así lo calculan los ejemplos de PwC y Grant Thornton. La Ley 10.667 reformó este
+            inciso para 2026: confirmalo con tu contador.
           </p>
         </div>
       )}

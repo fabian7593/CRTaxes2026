@@ -6,8 +6,8 @@
  * 
  * Two calculation modes:
  * 1. Standard (solo regime): All income goes through the brackets normally
- * 2. Mixed regime: Salary income consumes the exempt bracket first, then
- *    independent income is taxed starting from the first taxable bracket
+ * 2. Mixed regime: the salary uses the exempt bracket first; independent
+ *    income keeps only the unused exempt part and then starts at 10%
  */
 
 import type { ISRTramo, ISRResult, ISRTramoDetalle } from '@/types/fiscal.types';
@@ -96,18 +96,26 @@ export function calculateIncomeTax(
 
 /**
  * Calculates ISR for mixed regime (persona física mixta).
- * 
- * In Costa Rica, when you have both salary and independent income:
- * - The salary income "consumes" the exempt bracket first
- * - Any independent income is then taxed starting from where the salary left off
- * - This means independent income often starts being taxed at 10% immediately
- * 
- * Example:
+ *
+ * Ley 7092 art. 15 inciso c): a person can only have ONE exempt minimum.
+ * When you earn a salary and also have independent income (D-101):
+ * - The salary uses the exempt bracket first (through the monthly salary tax).
+ * - The independent income keeps only the part of the exempt bracket the salary
+ *   did not use. Everything else is taxed from the first colón at the first
+ *   taxable rate (10%).
+ * - The 15%, 20% and 25% brackets keep their normal thresholds. The salary is
+ *   NOT stacked on top of the independent income.
+ *
+ * This matches the worked examples published by PwC and Grant Thornton
+ * (El Financiero, Jan 2025). Ley 10.667 reformed art. 15 inciso c) for 2026,
+ * so confirm the rule with an accountant before relying on it.
+ *
+ * Example (2026 brackets):
  * - Exempt bracket: ₡0 - ₡6,244,000
- * - Salary: ₡9,600,000/year (consumes all exempt bracket + ₡3,356,000 of 10% bracket)
+ * - Salary: ₡9,600,000/year (uses the whole exempt bracket)
  * - Independent income: ₡5,000,000
- * - Result: The ₡5,000,000 starts being taxed in the 10% bracket where salary left off
- * 
+ * - Result: ₡5,000,000 × 10% = ₡500,000
+ *
  * @param netIncome - Annual net income from independent work after deductions (in CRC)
  * @param annualSalary - Annual salary from employment (in CRC)
  * @param brackets - ISR tax brackets from fiscal config
@@ -118,104 +126,27 @@ export function calculateMixedRegimeIncomeTax(
   annualSalary: number,
   brackets: ISRTramo[]
 ): ISRResult {
-  // If independent income is zero or negative, no tax is owed
-  if (netIncome <= 0) {
-    return {
-      total: 0,
-      detalles: brackets.map((bracket) => ({
-        tramo: bracket,
-        base: 0,
-        impuesto: 0,
-      })),
-    };
+  const [exemptBracket, firstTaxedBracket, ...higherBrackets] = brackets;
+
+  // Without an exempt bracket followed by a taxed one there is nothing to adjust
+  if (
+    !exemptBracket ||
+    !firstTaxedBracket ||
+    exemptBracket.tasa !== 0 ||
+    exemptBracket.hasta === null
+  ) {
+    return calculateIncomeTax(netIncome, brackets);
   }
 
-  // Step 1: Determine which bracket the salary reaches
-  // The salary "consumes" brackets starting from the first one
-  let salaryRemaining = annualSalary;
-  let startingBracketIndex = 0;
-  let offsetWithinStartingBracket = 0;
+  // Exempt amount the salary did not use (0 when the salary covers it all)
+  const remainingExempt = Math.max(0, exemptBracket.hasta - Math.max(0, annualSalary));
 
-  for (let i = 0; i < brackets.length; i++) {
-    const bracket = brackets[i];
-    const bracketStart = bracket.desde;
-    const bracketEnd = bracket.hasta ?? Infinity;
-    const bracketSize = bracketEnd - bracketStart;
+  // Same brackets, but the first taxed rate starts where the unused exempt ends
+  const adjustedBrackets: ISRTramo[] = [
+    { ...exemptBracket, hasta: remainingExempt },
+    { ...firstTaxedBracket, desde: remainingExempt },
+    ...higherBrackets,
+  ];
 
-    if (salaryRemaining <= bracketSize) {
-      // The salary ends within this bracket
-      startingBracketIndex = i;
-      offsetWithinStartingBracket = salaryRemaining;
-      break;
-    }
-
-    // Salary consumes this entire bracket, move to next
-    salaryRemaining -= bracketSize;
-  }
-
-  // Step 2: Now calculate tax on independent income starting from where salary left off
-  let remainingIncome = netIncome;
-  const details: ISRTramoDetalle[] = [];
-  let totalTax = 0;
-
-  for (let i = 0; i < brackets.length; i++) {
-    const bracket = brackets[i];
-    const bracketStart = bracket.desde;
-    const bracketEnd = bracket.hasta ?? Infinity;
-    const bracketSize = bracketEnd - bracketStart;
-
-    let availableSpaceInBracket = bracketSize;
-    
-    // If this is the bracket where salary ended, reduce available space
-    if (i === startingBracketIndex) {
-      availableSpaceInBracket = bracketSize - offsetWithinStartingBracket;
-    }
-    
-    // If we haven't reached the starting bracket yet, skip it (salary consumed it)
-    if (i < startingBracketIndex) {
-      details.push({
-        tramo: bracket,
-        base: 0,
-        impuesto: 0,
-      });
-      continue;
-    }
-
-    // How much income falls into this bracket?
-    const incomeInThisBracket = Math.min(remainingIncome, availableSpaceInBracket);
-
-    // Calculate tax for this bracket
-    const taxForThisBracket = incomeInThisBracket * bracket.tasa;
-
-    // Record the details for this bracket
-    details.push({
-      tramo: bracket,
-      base: incomeInThisBracket,
-      impuesto: taxForThisBracket,
-    });
-
-    // Accumulate total tax
-    totalTax += taxForThisBracket;
-
-    // Reduce remaining income
-    remainingIncome -= incomeInThisBracket;
-
-    // If no income remains, we're done (but still need to add empty brackets)
-    if (remainingIncome <= 0) {
-      // Add remaining brackets with zero values
-      for (let j = i + 1; j < brackets.length; j++) {
-        details.push({
-          tramo: brackets[j],
-          base: 0,
-          impuesto: 0,
-        });
-      }
-      break;
-    }
-  }
-
-  return {
-    total: totalTax,
-    detalles: details,
-  };
+  return calculateIncomeTax(netIncome, adjustedBrackets);
 }
