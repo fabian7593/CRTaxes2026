@@ -159,6 +159,13 @@ export function InputPanel({
               : formatColones(state.monthlyRate)
           }
           exchangeRate={state.exchangeRate}
+          baseFormula={[
+            state.currency === 'usd'
+              ? `$${state.monthlyRate.toLocaleString('en-US')} × ${formatColones(state.exchangeRate)}`
+              : formatColones(state.monthlyRate),
+            state.billedMonths < 12 ? `× ${state.billedMonths} meses ÷ 12` : '',
+            ccssResult.referenceIncome < fiscalConfig.ccss.baseMinimaContribucion ? '(mínimo CCSS)' : '',
+          ].filter(Boolean).join(' ')}
           ccssCategories={fiscalConfig.ccss.categorias.map(c => ({ cat: c.cat, max: c.max }))}
           onOpenTablesModal={() => onOpenModal('ccss-tables')}
           onOpenRiskModal={() => onOpenModal('ccss-riesgo')}

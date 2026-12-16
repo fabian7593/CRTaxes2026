@@ -1,8 +1,8 @@
 {
   "_comment": "Calculadora Fiscal CR — Configuración Fiscal 2026. Actualizar este archivo cada año fiscal.",
-  "_version": "2026.1",
+  "_version": "2026.2",
   "_fuentes": {
-    "ccss": "Decreto N°44756-MTSS, Gaceta N°232, 10 dic 2024 + Acuerdo JD N°9038/2019",
+    "ccss": "Escala contributiva CCSS 2026 para trabajadores independientes (bases mínimas SEM ₡346.789 e IVM ₡324.590) + Acuerdo JD N°9038/2019",
     "isr": "Decreto 45333-H (Tramos ISR 2026)",
     "creditos": "Ley 7092 art. 16",
     "sanciones": "Ley Constitutiva CCSS art. 44",
@@ -46,14 +46,16 @@
   },
 
   "ccss": {
-    "baseMinimaContribucion": 341228,
+    "_notaBaseMinima": "Desde 2026 hay dos bases mínimas: una para SEM (salud) y otra para IVM (pensiones). La categoría 1 llega hasta la base mínima de SEM.",
+    "baseMinimaContribucion": 346789,
+    "baseMinimaIVM": 324590,
     "salarioBase2026": 462200,
     "tasaInteresesMoratorios": 0.0852,
     "multaFijaMultiplicador": 3,
     "categorias": [
       {
         "cat": 1,
-        "max": 341227,
+        "max": 346789,
         "ivm26": 0.0416,
         "ivm_est": 0.0529,
         "ivm_lpt": 0.0030,
@@ -62,7 +64,7 @@
       },
       {
         "cat": 2,
-        "max": 734217,
+        "max": 746185,
         "ivm26": 0.0565,
         "ivm_est": 0.0410,
         "ivm_lpt": 0.0000,
@@ -71,7 +73,7 @@
       },
       {
         "cat": 3,
-        "max": 1468434,
+        "max": 1492369,
         "ivm26": 0.0753,
         "ivm_est": 0.0222,
         "ivm_lpt": 0.0000,
@@ -80,7 +82,7 @@
       },
       {
         "cat": 4,
-        "max": 2202651,
+        "max": 2238554,
         "ivm26": 0.0798,
         "ivm_est": 0.0177,
         "ivm_lpt": 0.0000,
@@ -170,6 +172,8 @@
 
   "deducciones": {
     "pctFicto": 0.25,
+    "_notaCcssConFicto": "true: con la deducción del 25% también se resta la CCSS pagada. La ley llama al 25% \"deducción única\"; confirmalo con tu contador y cambiá a false si no aplica.",
+    "ccssDeducibleConFicto": true,
     "pctPensionVoluntariaMaximo": 0.10,
     "ccssObreroEstimado": 0.0983
   },
@@ -229,11 +233,11 @@
 
   "ui": {
     "catRangeLabels": [
-      "hasta ₡341.227",
-      "₡341.228 – ₡734.217",
-      "₡734.218 – ₡1.468.434",
-      "₡1.468.435 – ₡2.202.651",
-      "más de ₡2.202.651"
+      "hasta ₡346.789",
+      "₡346.790 – ₡746.185",
+      "₡746.186 – ₡1.492.369",
+      "₡1.492.370 – ₡2.238.554",
+      "más de ₡2.238.554"
     ]
   }
 }

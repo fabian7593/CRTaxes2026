@@ -58,7 +58,9 @@ export interface CcssCategory {
  */
 export interface CcssResult {
   category: CcssCategory;         // The category this income falls into
-  effectiveIncome: number;        // Income used for calculation (at least BMC)
+  referenceIncome: number;        // Monthly reference income (annual income / 12)
+  effectiveIncome: number;        // SEM base: reference income, at least the SEM minimum base
+  ivmBase: number;                // IVM base: reference income, at least the IVM minimum base
   totalRate: number;              // Combined IVM + SEM rate
   semAmount: number;              // Monthly SEM contribution
   ivmAmount: number;              // Monthly IVM contribution
@@ -69,7 +71,8 @@ export interface CcssResult {
  * CCSS configuration from fiscal.config.json
  */
 export interface CcssConfig {
-  baseMinimaContribucion: number;
+  baseMinimaContribucion: number; // SEM minimum base (also the top of category 1)
+  baseMinimaIVM?: number;         // IVM minimum base (2026: lower than SEM)
   salarioBase2026: number;
   tasaInteresesMoratorios: number;
   multaFijaMultiplicador: number;
@@ -137,6 +140,7 @@ export interface CreditosConfig {
 export interface DeduccionesConfig {
   pctFicto: number;               // Fictitious deduction percentage (25%)
   pctPensionVoluntariaMaximo: number; // Max voluntary pension deduction (10%)
+  ccssDeducibleConFicto?: boolean; // Whether CCSS is deducted on top of the 25% deduction
   ccssObreroEstimado: number;     // Estimated worker CCSS rate for salary
 }
 

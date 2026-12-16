@@ -7,6 +7,7 @@ interface CcssCardProps {
   ccssResult: CcssResult
   monthlyRateDisplay: string
   exchangeRate: number
+  baseFormula?: string
   ccssCategories: Array<{ cat: number; max: number | null }>
   onOpenTablesModal: () => void
   onOpenRiskModal: () => void
@@ -28,6 +29,7 @@ export function CcssCard({
   ccssResult, 
   monthlyRateDisplay,
   exchangeRate,
+  baseFormula,
   ccssCategories,
   onOpenTablesModal, 
   onOpenRiskModal,
@@ -95,14 +97,17 @@ export function CcssCard({
               Si tu ingreso real de CCSS difiere (ej: ingresos variables o múltiples fuentes), 
               ajustá la tarifa USD arriba para reflejar el monto real que reportarás.
               <br /><br />
-              <strong style={{ color: 'var(--crimson)' }}>BMC 2026:</strong> Si el bruto mensual 
-              es menor a ₡341.228, la CCSS cotiza sobre esa base mínima de todas formas.
+              <strong style={{ color: 'var(--crimson)' }}>Bases mínimas 2026:</strong> si el promedio
+              mensual es menor, la CCSS cobra salud (SEM) sobre ₡346.789 y pensión (IVM) sobre ₡324.590.
+              <br /><br />
+              <strong>Meses facturados:</strong> la cuota se paga los 12 meses, así que la base es el
+              bruto del año dividido entre 12.
             </div>
           } />
         </div>
         <div className={styles.ccssBaseSimpleAmount}>{fC(effectiveIncome)}</div>
         <div className={styles.ccssBaseSimpleFormula}>
-          = {monthlyRateDisplay} × {fC(exchangeRate)}
+          = {baseFormula ?? `${monthlyRateDisplay} × ${fC(exchangeRate)}`}
         </div>
       </div>
 
@@ -178,7 +183,7 @@ export function CcssCard({
  * @param categoryNumber - Category number (1-5)
  * @param maxIncome - Maximum income for this category (null for category 5)
  * @param categories - All CCSS categories to get previous max
- * @returns Formatted range label like "₡341.228 – ₡734.217"
+ * @returns Formatted range label like "₡346.790 – ₡746.185"
  */
 function getCategoryRangeLabel(
   categoryNumber: number, 
@@ -190,7 +195,8 @@ function getCategoryRangeLabel(
   }
   
   if (categoryNumber === 5 || maxIncome === null) {
-    return 'más de ₡2.202.651'
+    const previousMax = categories.find(c => c.cat === categoryNumber - 1)?.max ?? 0
+    return `más de ${fC(previousMax)}`
   }
   
   // For categories 2-4, show the full range (from previous max + 1 to current max)

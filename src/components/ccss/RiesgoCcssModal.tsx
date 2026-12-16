@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react'
 import type { CcssConfig } from '@/types/fiscal.types'
+import { getCat } from '@/utils/ccss.utils'
 import { Modal } from '@/components/ui/Modal'
 import { SliderField } from '@/components/ui/SliderField'
 import { formatColones as fC } from '@/utils/formatters'
@@ -31,23 +32,13 @@ export function RiesgoCcssModal({
   actualMonthlyIncome,
   ccssConfig,
 }: RiesgoCcssModalProps) {
-  // Initialize slider to actual income
+  // Starts at the real income. The parent remounts this modal (key) each time it
+  // opens, so the slider always starts from the current income.
   const [declaredAmount, setDeclaredAmount] = useState(actualMonthlyIncome)
 
-  // Calculate risk when modal opens or declared amount changes
   const riskResult = useMemo(() => {
     return calculateCcssRisk(declaredAmount, actualMonthlyIncome, ccssConfig)
   }, [declaredAmount, actualMonthlyIncome, ccssConfig])
-
-  // Reset declared amount when modal opens
-  const handleModalOpen = () => {
-    if (isOpen) {
-      setDeclaredAmount(actualMonthlyIncome)
-    }
-  }
-
-  // Call handleModalOpen when isOpen changes
-  useMemo(handleModalOpen, [isOpen, actualMonthlyIncome])
 
   return (
     <Modal 
@@ -66,7 +57,7 @@ export function RiesgoCcssModal({
 
       {/* Actual income display */}
       <div className={styles.modalRiesgoBruto}>
-        <div className={styles.modalRiesgoBrutoLabel}>Tu ingreso mensual real</div>
+        <div className={styles.modalRiesgoBrutoLabel}>Tu ingreso mensual real (promedio del año)</div>
         <div className={styles.modalRiesgoBrutoValue}>{fC(actualMonthlyIncome)}</div>
       </div>
 
@@ -153,7 +144,8 @@ export function RiesgoCcssModal({
  * 
  * Formula:
  * - Fixed fine: 3 × base salary (₡462,200 in 2026)
- * - Omitted contributions: (actual - declared) × total CCSS rate × 12 months
+ * - Omitted contributions: (CCSS on the real income - CCSS on the declared income) × 12 months,
+ *   each with its own category, rates and minimum bases
  * - Late interest: omitted contributions × 8.52% annual rate
  * - Total penalty: fixed fine + omitted contributions + late interest
  * 
@@ -195,11 +187,12 @@ function calculateCcssRisk(
   // Fixed fine: 3 × base salary
   const fixedFine = ccssConfig.salarioBase2026 * ccssConfig.multaFijaMultiplicador
 
-  // Calculate omitted contributions (1 year retroactive)
-  // Use the highest category rate as worst-case scenario
-  const highestCategory = ccssConfig.categorias[ccssConfig.categorias.length - 1]
-  const totalRate = highestCategory.ivm26 + highestCategory.sem
-  const monthlyOmittedContribution = difference * totalRate
+  // Omitted contributions (1 year retroactive): what the real income pays minus
+  // what the declared income pays, each in its own category
+  const monthlyOmittedContribution = Math.max(
+    0,
+    getCat(actualAmount, ccssConfig).totalAmount - getCat(declaredAmount, ccssConfig).totalAmount
+  )
   const omittedContributions = monthlyOmittedContribution * 12
 
   // Late payment interest
