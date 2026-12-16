@@ -102,15 +102,15 @@ La CCSS es el sistema de seguridad social obligatorio en Costa Rica. Para trabaj
 
 #### 📊 Escala Contributiva 2026
 
-La CCSS utiliza un sistema de **categorías progresivas** basadas en el ingreso bruto mensual:
+La CCSS utiliza un sistema de **categorías progresivas** basadas en el ingreso mensual de referencia (promedio del año: bruto anual ÷ 12):
 
 | Categoría | Rango de Ingreso (CRC/mes) | SEM (Salud) Afiliado | IVM (Pensión) Afiliado 2026 | Total Afiliado |
 |-----------|---------------------------|---------------------|---------------------------|----------------|
-| **Cat. 1** | Hasta ₡341.227 | 2.89% | 4.16% | **7.05%** |
-| **Cat. 2** | ₡341.228 – ₡734.217 | 4.33% | 5.65% | **9.98%** |
-| **Cat. 3** | ₡734.218 – ₡1.468.434 | 6.24% | 7.53% | **13.77%** |
-| **Cat. 4** | ₡1.468.435 – ₡2.202.651 | 8.02% | 7.98% | **16.00%** |
-| **Cat. 5** | Más de ₡2.202.651 | 10.69% | 8.42% | **19.11%** |
+| **Cat. 1** | Hasta ₡346.789 | 2.89% | 4.16% | **7.05%** |
+| **Cat. 2** | ₡346.790 – ₡746.185 | 4.33% | 5.65% | **9.98%** |
+| **Cat. 3** | ₡746.186 – ₡1.492.369 | 6.24% | 7.53% | **13.77%** |
+| **Cat. 4** | ₡1.492.370 – ₡2.238.554 | 8.02% | 7.98% | **16.00%** |
+| **Cat. 5** | Más de ₡2.238.554 | 10.69% | 8.42% | **19.11%** |
 
 #### 🏥 SEM - Seguro de Enfermedad y Maternidad
 
@@ -139,9 +139,9 @@ La CCSS utiliza un sistema de **categorías progresivas** basadas en el ingreso 
 
 #### ⚠️ Base Mínima de Cotización (BMC)
 
-**BMC 2026**: ₡341.228/mes
+**Bases mínimas 2026**: ₡346.789/mes para salud (SEM) y ₡324.590/mes para pensión (IVM).
 
-Si tu ingreso bruto mensual es menor a ₡341.228, la CCSS te cobrará sobre esta base mínima de todas formas. Esto garantiza acceso completo a los servicios de salud.
+Si tu ingreso mensual de referencia es menor, la CCSS cobra cada seguro sobre su base mínima de todas formas. Esto garantiza acceso completo a los servicios de salud.
 
 #### 🚨 Obligatoriedad y Sanciones
 
@@ -323,7 +323,7 @@ Desde 2018, la facturación electrónica es **obligatoria** en Costa Rica:
 | Término | Significado | Descripción |
 |---------|-------------|-------------|
 | **ATV** | Administración Tributaria Virtual | Plataforma digital del Ministerio de Hacienda para trámites fiscales en línea, reemplazada en octubre 2025 por TRIBU-CR |
-| **BMC** | Base Mínima de Cotización | Ingreso mínimo sobre el cual se debe cotizar a la CCSS (₡341.228/mes en 2026) |
+| **BMC** | Base Mínima de Cotización | Ingreso mínimo sobre el cual se debe cotizar a la CCSS (2026: ₡346.789/mes SEM y ₡324.590/mes IVM) |
 | **CCSS** | Caja Costarricense de Seguro Social | Institución que administra el sistema de seguridad social en Costa Rica |
 | **D-101** | Declaración Jurada del ISR | Formulario para declarar el Impuesto Sobre la Renta anualmente |
 | **D-150** | Declaración del IVA | Formulario mensual para declarar el Impuesto al Valor Agregado (reemplaza al D-104 desde octubre 2025 en TRIBU-CR) |

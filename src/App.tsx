@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import type { CalculatorState, OpenModalType, CcssTablesData } from '@/types/fiscal.types'
+import type { CalculatorState, OpenModalType, CcssTablesData, CcssResult, FiscalConfig } from '@/types/fiscal.types'
 import fiscalConfig from '@/config/fiscal.config.json'
 import { useTipoCambio } from '@/hooks/useTipoCambio'
 import { useFiscalCalculator } from '@/hooks/useFiscalCalculator'
@@ -95,7 +95,7 @@ function App() {
   // ========================================================================
   // Fiscal Calculator Hook - computes all fiscal values
   // ========================================================================
-  const fiscalResult = useFiscalCalculator(calculatorState, fiscalConfig as any)
+  const fiscalResult = useFiscalCalculator(calculatorState, fiscalConfig as FiscalConfig)
 
   // ========================================================================
   // Modal State - tracks which modal is currently open
@@ -188,13 +188,10 @@ function App() {
       />
 
       <RiesgoCcssModal
+        key={openModal === 'ccss-riesgo' ? 'riesgo-abierto' : 'riesgo-cerrado'}
         isOpen={openModal === 'ccss-riesgo'}
         onClose={() => setOpenModal(null)}
-        actualMonthlyIncome={
-          calculatorState.currency === 'usd'
-            ? calculatorState.monthlyRate * calculatorState.exchangeRate
-            : calculatorState.monthlyRate
-        }
+        actualMonthlyIncome={Math.round(fiscalResult.ccssResult.referenceIncome)}
         ccssConfig={fiscalConfig.ccss}
       />
 
@@ -219,18 +216,13 @@ function App() {
  * Each table shows all 5 categories with the user's current category highlighted.
  */
 function buildCcssTablesData(
-  ccssResult: {
-    category: { cat: number; sem: number; ivm26: number; sem_est: number; ivm_est: number; ivm_lpt: number };
-    effectiveIncome: number;
-    totalRate: number;
-    semAmount: number;
-    ivmAmount: number;
-    totalAmount: number;
-  },
+  ccssResult: CcssResult,
   config: typeof fiscalConfig
 ): CcssTablesData {
   const userCategory = ccssResult.category.cat
-  const userIncome = ccssResult.effectiveIncome
+  // Each insurance uses its own minimum base (SEM and IVM differ since 2026)
+  const semBase = ccssResult.effectiveIncome
+  const ivmBase = ccssResult.ivmBase
 
   // Build SEM rows with affiliate/state/joint rates
   const semRows = config.ccss.categorias.map((category, index) => ({
@@ -239,7 +231,7 @@ function buildCcssTablesData(
     rate: category.sem,
     stateRate: category.sem_est,
     jointRate: category.sem + category.sem_est,
-    amount: category.sem * userIncome,
+    amount: category.sem * semBase,
     isCurrentUser: category.cat === userCategory,
   }))
 
@@ -252,7 +244,7 @@ function buildCcssTablesData(
       rate: category.ivm26,
       stateRate,
       jointRate: category.ivm26 + stateRate,
-      amount: category.ivm26 * userIncome,
+      amount: category.ivm26 * ivmBase,
       isCurrentUser: category.cat === userCategory,
     }
   })
@@ -262,7 +254,7 @@ function buildCcssTablesData(
     category: `Cat ${category.cat}`,
     range: config.ui.catRangeLabels[index],
     rate: category.sem + category.ivm26,
-    amount: (category.sem + category.ivm26) * userIncome,
+    amount: category.sem * semBase + category.ivm26 * ivmBase,
     isCurrentUser: category.cat === userCategory,
   }))
 

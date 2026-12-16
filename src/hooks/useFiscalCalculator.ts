@@ -50,51 +50,48 @@ export function useFiscalCalculator(
         : calculatorState.monthlyRate;
 
     // ========================================================================
-    // Step 2: Calculate CCSS (social security) contribution
-    // ========================================================================
-    // CCSS uses a contributive scale with 5 categories. Each category has
-    // different rates for SEM (health) and IVM (pension).
-    const ccssResult = getCat(monthlyIncomeInColones, fiscalConfig.ccss);
-
-    // ========================================================================
-    // Step 3: Calculate annual gross income
+    // Step 2: Calculate annual gross income
     // ========================================================================
     // ISR is always calculated annually in Costa Rica, not monthly.
     // The user specifies how many months they bill per year (1-12).
     const annualGrossIncome = monthlyIncomeInColones * calculatorState.billedMonths;
 
-    // Annual CCSS contribution (12 months, not based on billed months)
-    // CCSS is paid every month regardless of how many months you bill clients
+    // ========================================================================
+    // Step 3: Calculate CCSS (social security) contribution
+    // ========================================================================
+    // The CCSS quota is paid every month of the year, so the reference income is
+    // the monthly average of the year (annual gross / 12), not the billed rate.
+    // With 12 billed months both are the same.
+    const ccssMonthlyReference = annualGrossIncome / 12;
+    const ccssResult = getCat(ccssMonthlyReference, fiscalConfig.ccss);
     const annualCcssContribution = ccssResult.totalAmount * 12;
 
     // ========================================================================
     // Step 4: Calculate deductions to get taxable income
     // ========================================================================
-    let totalDeductions = 0;
-    let fictitiousDeduction = 0;
-    let realExpensesDeduction = 0;
-    let voluntaryPensionDeduction = 0;
-    let ccssDeduction = 0;
-
     // Voluntary pension deduction (RVP - Régimen Voluntario de Pensiones)
-    // Automatically calculates 10% of gross income when enabled (art. 71 Ley 7983)
-    voluntaryPensionDeduction = calculatorState.hasVoluntaryPension
+    // 10% of gross income when enabled (art. 71 Ley 7983). It is also money
+    // you set aside, so it is subtracted from the net you can spend.
+    const voluntaryPensionDeduction = calculatorState.hasVoluntaryPension
       ? annualGrossIncome * fiscalConfig.deducciones.pctPensionVoluntariaMaximo
       : 0;
 
+    let fictitiousDeduction = 0;
+    let realExpensesDeduction = 0;
+    let ccssDeduction = 0;
+
     if (calculatorState.deductionType === 'ficto') {
-      // Fictitious deduction: 25% of gross income (art. 8 inc. b)
-      // Plus the full annual CCSS contribution as an additional deduction
+      // Single 25% deduction of gross income (art. 8 inc. s Ley 7092).
+      // The CCSS paid is deducted on top only when the config allows it.
       fictitiousDeduction = annualGrossIncome * fiscalConfig.deducciones.pctFicto;
-      ccssDeduction = annualCcssContribution;
-      totalDeductions = fictitiousDeduction + ccssDeduction + voluntaryPensionDeduction;
+      ccssDeduction = fiscalConfig.deducciones.ccssDeducibleConFicto === false ? 0 : annualCcssContribution;
     } else {
-      // Real expenses: documented expenses + CCSS
-      // Note: CCSS is NOT deducted additionally when using real expenses
+      // Real expenses: only the documented expenses. The CCSS is not added on top;
+      // if it applies, it goes inside the documented expenses.
       realExpensesDeduction = calculatorState.documentedExpenses;
-      ccssDeduction = annualCcssContribution;
-      totalDeductions = realExpensesDeduction + ccssDeduction + voluntaryPensionDeduction;
     }
+
+    const totalDeductions = fictitiousDeduction + realExpensesDeduction + ccssDeduction + voluntaryPensionDeduction;
 
     // Taxable income = gross - deductions (cannot be negative)
     const taxableIncome = Math.max(0, annualGrossIncome - totalDeductions);
@@ -130,12 +127,14 @@ export function useFiscalCalculator(
     // ========================================================================
     // Step 7: Calculate net income
     // ========================================================================
-    // Net = Gross - CCSS - ISR
-    const annualNetIncome = Math.round(annualGrossIncome - annualCcssContribution - finalIncomeTax);
+    // Net = Gross - CCSS - ISR - voluntary pension contribution (money set aside)
+    const annualNetIncome = Math.round(
+      annualGrossIncome - annualCcssContribution - finalIncomeTax - voluntaryPensionDeduction
+    );
     
     // Monthly net is the annual net divided by the number of months billed
     // (not 12, because you might only bill 10 months for example)
-    const monthlyNetIncome = Math.round(annualNetIncome / calculatorState.billedMonths);
+    const monthlyNetIncome = Math.round(annualNetIncome / Math.max(1, calculatorState.billedMonths));
 
     // ========================================================================
     // Step 8: Build distribution segments for the visual bar
@@ -144,10 +143,11 @@ export function useFiscalCalculator(
     const distributionSegments: DistributionSegment[] = [];
 
     // Calculate percentages
-    const netPercentage = (annualNetIncome / annualGrossIncome) * 100;
-    const isrPercentage = (finalIncomeTax / annualGrossIncome) * 100;
-    const ccssPercentage = (annualCcssContribution / annualGrossIncome) * 100;
-    const pensionPercentage = (voluntaryPensionDeduction / annualGrossIncome) * 100;
+    const pctOfGross = (amount: number) => (annualGrossIncome > 0 ? (amount / annualGrossIncome) * 100 : 0);
+    const netPercentage = pctOfGross(annualNetIncome);
+    const isrPercentage = pctOfGross(finalIncomeTax);
+    const ccssPercentage = pctOfGross(annualCcssContribution);
+    const pensionPercentage = pctOfGross(voluntaryPensionDeduction);
 
     // Only add segments with meaningful percentages (> 0.1%)
     if (netPercentage > 0.1) {
@@ -228,8 +228,8 @@ export function useFiscalCalculator(
         tooltip: 'La ley permite deducir automáticamente el 25% del ingreso bruto sin necesidad de presentar facturas ni comprobantes. Es la opción más simple para servicios digitales.',
       });
       
-      // CCSS deductible note (only if using fictitious deduction)
-      breakdownRows.push({
+      // CCSS deducted on top of the 25% (only when the config allows it)
+      if (ccssDeduction > 0) breakdownRows.push({
         label: `CCSS anual (cat. ${ccssResult.category.cat} · ${formatPercentage(ccssResult.totalRate)})`,
         valueCRC: -ccssDeduction,
         valueUSD: -ccssDeduction / calculatorState.exchangeRate,
@@ -244,7 +244,7 @@ export function useFiscalCalculator(
         valueUSD: -realExpensesDeduction / calculatorState.exchangeRate,
         type: 'item',
         colorClass: 'neg',
-        tooltip: 'Gastos documentados con facturas electrónicas válidas. Con gastos reales NO podés deducir la CCSS adicionalmente.',
+        tooltip: 'Gastos documentados con facturas electrónicas válidas. La CCSS no se suma aparte: si aplica, incluila dentro de estos gastos.',
       });
     }
 
@@ -280,12 +280,12 @@ export function useFiscalCalculator(
 
     // Row: CCSS annual (payment - this is what you actually pay)
     breakdownRows.push({
-      label: `CCSS anual (cat. ${ccssResult.category.cat} · ${formatColones(ccssResult.effectiveIncome)}/mes × 12)`,
+      label: `CCSS anual (cat. ${ccssResult.category.cat} · ${formatColones(Math.round(ccssResult.referenceIncome))}/mes × 12)`,
       valueCRC: -annualCcssContribution,
       valueUSD: -annualCcssContribution / calculatorState.exchangeRate,
       type: 'item',
       colorClass: 'neg',
-      tooltip: 'Cuota anual obligatoria a la CCSS como trabajador independiente. Se calcula según tu categoría (1-5) basada en el ingreso bruto mensual. Este es el monto que pagás realmente.',
+      tooltip: 'Cuota anual obligatoria a la CCSS como trabajador independiente. La categoría (1-5) sale del ingreso promedio mensual del año (bruto anual ÷ 12), porque la cuota se paga los 12 meses. Este es el monto que pagás realmente.',
     });
 
     // Row: ISR - show breakdown only if there are tax credits
@@ -333,6 +333,18 @@ export function useFiscalCalculator(
       });
     }
 
+    // Voluntary pension contribution: deductible, but it also leaves your pocket
+    if (voluntaryPensionDeduction > 0) {
+      breakdownRows.push({
+        label: 'Aporte a pensión voluntaria (ahorro tuyo)',
+        valueCRC: -voluntaryPensionDeduction,
+        valueUSD: -voluntaryPensionDeduction / calculatorState.exchangeRate,
+        type: 'item',
+        colorClass: 'neg',
+        tooltip: 'Lo que depositás en tu fondo de pensión voluntaria. Baja el ISR, pero ese dinero queda ahorrado y no lo tenés disponible.',
+      });
+    }
+
     // ── RESULTADO FINAL ───────────────────────────────────────────────────
     // Total: Ingreso Neto Anual
     breakdownRows.push({
@@ -342,7 +354,7 @@ export function useFiscalCalculator(
       type: 'total',
       icon: '✓',
       colorClass: 'pos',
-      tooltip: 'Dinero real que te queda en el bolsillo después de pagar CCSS e ISR.',
+      tooltip: 'Dinero real que te queda en el bolsillo después de pagar CCSS, ISR y tu aporte a pensión voluntaria.',
     });
 
     // ========================================================================
@@ -364,6 +376,13 @@ export function useFiscalCalculator(
         valueCRC: -Math.round(finalIncomeTax),
         valueUSD: -Math.round(finalIncomeTax / calculatorState.exchangeRate),
       },
+      ...(voluntaryPensionDeduction > 0
+        ? [{
+            label: 'Pensión voluntaria',
+            valueCRC: -Math.round(voluntaryPensionDeduction),
+            valueUSD: -Math.round(voluntaryPensionDeduction / calculatorState.exchangeRate),
+          }]
+        : []),
       {
         label: 'Ingreso neto anual',
         valueCRC: annualNetIncome,

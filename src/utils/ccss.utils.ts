@@ -15,49 +15,49 @@
 import type { CcssConfig, CcssCategory, CcssResult, CcssTablesData, CcssTableRow } from '@/types/fiscal.types';
 
 /**
- * Calculates the CCSS contribution category and amounts for a given monthly income.
- * 
- * The CCSS always applies a minimum contribution base (BMC). Even if the worker's
- * income is below the BMC, they must contribute as if they earned the BMC amount.
- * 
- * @param monthlyIncomeInColones - The worker's monthly income in colones
+ * Calculates the CCSS contribution category and amounts for a monthly reference income.
+ *
+ * The reference income is the average monthly income of the year (annual income / 12),
+ * because the CCSS quota is paid every month even if you bill fewer months.
+ *
+ * Since 2026 the CCSS uses two minimum contribution bases (BMC):
+ * - SEM (health) is charged on at least `baseMinimaContribucion`.
+ * - IVM (pension) is charged on at least `baseMinimaIVM`.
+ * Category 1 goes up to the SEM minimum base, so the category is chosen with that base.
+ *
+ * @param monthlyIncomeInColones - Monthly reference income in colones
  * @param ccssConfig - CCSS configuration from fiscal.config.json
  * @returns Complete CCSS calculation result with category, rates, and amounts
- * 
+ *
  * @example
  * const result = getCat(1500000, fiscalConfig.ccss);
- * // Returns category 3 with SEM and IVM amounts calculated
+ * // Returns category 4 (₡1.492.370 – ₡2.238.554) with SEM and IVM amounts
  */
 export function getCat(monthlyIncomeInColones: number, ccssConfig: CcssConfig): CcssResult {
-  // CCSS always charges at least the minimum contribution base (BMC)
-  // Even if income is lower, the worker must contribute based on BMC
-  const effectiveIncome = Math.max(ccssConfig.baseMinimaContribucion, monthlyIncomeInColones);
+  const referenceIncome = Math.max(0, monthlyIncomeInColones);
 
-  // Find which category (1-5) the worker falls into based on their income
-  // Categories are ordered from lowest to highest income ranges
-  // The last category (5) has no maximum limit (max = null)
+  // Each insurance has its own minimum base
+  const semBase = Math.max(ccssConfig.baseMinimaContribucion, referenceIncome);
+  const ivmBase = Math.max(ccssConfig.baseMinimaIVM ?? ccssConfig.baseMinimaContribucion, referenceIncome);
+
+  // Category by income, never below the SEM minimum base (the top of category 1)
   const matchingCategory = ccssConfig.categorias.find(
-    (category) => effectiveIncome <= (category.max ?? Infinity)
+    (category) => semBase <= (category.max ?? Infinity)
   );
+  const contributionCategory = matchingCategory ?? ccssConfig.categorias[ccssConfig.categorias.length - 1];
 
-  // If no category matches (shouldn't happen), default to category 5 (highest)
-  const contributionCategory = matchingCategory ?? ccssConfig.categorias[4];
-
-  // Calculate the combined rate (IVM 2026 + SEM)
-  const totalContributionRate = contributionCategory.ivm26 + contributionCategory.sem;
-
-  // Calculate monthly contribution amounts for each component
-  const semMonthlyAmount = contributionCategory.sem * effectiveIncome;
-  const ivmMonthlyAmount = contributionCategory.ivm26 * effectiveIncome;
-  const totalMonthlyAmount = totalContributionRate * effectiveIncome;
+  const semMonthlyAmount = contributionCategory.sem * semBase;
+  const ivmMonthlyAmount = contributionCategory.ivm26 * ivmBase;
 
   return {
     category: contributionCategory,
-    effectiveIncome,
-    totalRate: totalContributionRate,
+    referenceIncome,
+    effectiveIncome: semBase,
+    ivmBase,
+    totalRate: contributionCategory.ivm26 + contributionCategory.sem,
     semAmount: semMonthlyAmount,
     ivmAmount: ivmMonthlyAmount,
-    totalAmount: totalMonthlyAmount,
+    totalAmount: semMonthlyAmount + ivmMonthlyAmount,
   };
 }
 
@@ -91,7 +91,7 @@ export function buildCcssTablesData(
   const semRows: CcssTableRow[] = ccssConfig.categorias.map((category) => {
     // Calculate the amount for this category using the user's effective income
     // This shows "what if you were in this category" for comparison
-    const amount = category.sem * ccssBase;
+    const amount = category.sem * Math.max(ccssBase, ccssConfig.baseMinimaContribucion);
     
     return {
       category: `Cat ${category.cat}`,
@@ -106,7 +106,7 @@ export function buildCcssTablesData(
 
   // Build IVM (pension) table rows with affiliate/state/joint rates
   const ivmRows: CcssTableRow[] = ccssConfig.categorias.map((category) => {
-    const amount = category.ivm26 * ccssBase;
+    const amount = category.ivm26 * Math.max(ccssBase, ccssConfig.baseMinimaIVM ?? ccssConfig.baseMinimaContribucion);
     const stateRate = category.ivm_est + category.ivm_lpt;
     
     return {
@@ -123,7 +123,9 @@ export function buildCcssTablesData(
   // Build summary table rows (combined SEM + IVM affiliate rates only)
   const summaryRows: CcssTableRow[] = ccssConfig.categorias.map((category) => {
     const combinedRate = category.sem + category.ivm26;
-    const amount = combinedRate * ccssBase;
+    const amount =
+      category.sem * Math.max(ccssBase, ccssConfig.baseMinimaContribucion) +
+      category.ivm26 * Math.max(ccssBase, ccssConfig.baseMinimaIVM ?? ccssConfig.baseMinimaContribucion);
     
     return {
       category: `Cat ${category.cat}`,
@@ -150,15 +152,15 @@ export function buildCcssTablesData(
  * 
  * @param category - The CCSS category
  * @param ccssConfig - CCSS configuration (needed for BMC and formatting)
- * @returns Formatted range label like "₡341.228 – ₡734.217" or "más de ₡2.202.651"
+ * @returns Formatted range label like "₡346.790 – ₡746.185" or "más de ₡2.238.554"
  */
 function getCategoryRangeLabel(category: CcssCategory, ccssConfig: CcssConfig): string {
-  // Category 1: "hasta ₡341.227" (up to the max)
+  // Category 1: "hasta ₡346.789" (up to the max)
   if (category.cat === 1) {
     return `hasta ₡${formatCurrency(category.max ?? 0)}`;
   }
   
-  // Category 5: "más de ₡2.202.651" (no upper limit)
+  // Category 5: "más de ₡2.238.554" (no upper limit)
   if (category.cat === 5 || category.max === null) {
     // Get the max of category 4 to show "more than X"
     const previousCategory = ccssConfig.categorias[category.cat - 2];

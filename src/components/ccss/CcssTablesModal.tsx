@@ -146,7 +146,7 @@ export function CcssTablesModal({ isOpen, onClose, tablesData }: CcssTablesModal
         <span>SEM: <strong>{fC(tablesData.currentUserSem)}</strong></span>
         <span>IVM: <strong>{fC(tablesData.currentUserIvm)}</strong></span>
         <span>Anual: <strong>{fC(tablesData.currentUserTotal * 12)}</strong></span>
-        <span className={styles.w}>BMC: ₡341.228 (SEM)</span>
+        <span className={styles.w}>Bases mínimas: ₡346.789 (SEM) · ₡324.590 (IVM)</span>
       </div>
     </Modal>
   )
