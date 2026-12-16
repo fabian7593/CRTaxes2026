@@ -661,6 +661,34 @@ Valores de fallback si la API falla.
 
 Define los rangos y valores por defecto de cada slider en la UI.
 
+### Usar las reglas desde otra app
+
+Las mismas reglas que usa la calculadora se publican en:
+
+```
+https://crtaxes.vercel.app/fiscal.config.json
+```
+
+- Se genera en cada build desde `src/config/fiscal.config.json` (plugin `public-fiscal-config` en `vite.config.ts`), así que nunca hay dos copias distintas.
+- `vercel.json` permite leerlo desde cualquier dominio (CORS) y lo cachea una hora en el CDN.
+- El campo `_version` dice qué reglas trae (por ejemplo `2026.2`).
+
+Ejemplo, con una copia de respaldo por si no hay conexión:
+
+```js
+async function cargarReglas(respaldo) {
+  try {
+    const r = await fetch('https://crtaxes.vercel.app/fiscal.config.json', { signal: AbortSignal.timeout(5000) })
+    if (!r.ok) throw new Error(r.status)
+    return { reglas: await r.json(), conectado: true }
+  } catch {
+    return { reglas: respaldo, conectado: false }
+  }
+}
+```
+
+El cotizador de software, video y automatización con IA lo usa para estimar la renta y la CCSS de cada proyecto.
+
 ### Cómo Actualizar para 2027
 
 1. **Obtener los nuevos valores oficiales**:
