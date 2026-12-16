@@ -78,7 +78,8 @@ En Costa Rica, un **trabajador independiente (TI)** es una persona física que:
 | Normativa | Descripción | Vigencia |
 |-----------|-------------|----------|
 | **Decreto N° 45333-H** | Tramos ISR 2026 para personas físicas con actividad lucrativa | 2026 |
-| **Decreto N° 44756-MTSS** | Escala contributiva CCSS trabajadores independientes | Gaceta N°232, 10 dic 2024 |
+| **Escala contributiva CCSS 2026** | Categorías y bases mínimas de trabajadores independientes (SEM ₡346.789 · IVM ₡324.590) | Facturación desde enero 2026 |
+| **Decreto N° 44756-MTSS** | Escala contributiva CCSS trabajadores independientes 2025 (referencia anterior) | Gaceta N°232, 10 dic 2024 |
 | **Acuerdo JD CCSS N°9038/2019** | Incrementos trienales IVM (+0.16pp cada 3 años) | Quinto incremento: 1 ene 2026 |
 | **Ley 7092** | Ley del Impuesto Sobre la Renta | Art. 8 inc. s) reformado dic-2025 |
 | **Ley 9635** | Ley de Fortalecimiento de las Finanzas Públicas | Art. 8 (IVA exportación servicios) |
@@ -91,6 +92,29 @@ En Costa Rica, un **trabajador independiente (TI)** es una persona física que:
 - **CCSS**: [ccss.sa.cr](https://www.ccss.sa.cr)
 - **Tribunal Fiscal Administrativo**: Resoluciones y jurisprudencia
 - **La Gaceta**: Publicaciones oficiales del Gobierno de Costa Rica
+
+### Fuentes de los cálculos 2026 (revisión de diciembre 2026)
+
+| Dato | Valor 2026 | De dónde sale |
+|------|-----------|---------------|
+| Topes de las categorías CCSS | ₡346.789 · ₡746.185 · ₡1.492.369 · ₡2.238.554 | Escala 2026 publicada en [Abogado Tributario (G. Zamora)](https://abogadotributario.cr/blog/el-costo-de-ser-trabajador-independiente-en-costa-rica/) y en la calculadora de [InfoSalud CR](https://infosaludcr.com/seguro-voluntario/); coinciden con las tasas de la CCSS (7,05% · 9,98% · 13,77% · 16% · 19,11%) |
+| Bases mínimas contributivas | SEM ₡346.789 · IVM ₡324.590 | [Pacific Pymes CR, Guía 2026 para profesionales independientes](https://pacificpymescr.com/2026/08/07/guia-2026-para-profesionales-independientes-en-costa-rica/) e [Informativo JBS, citando a la CCSS](https://informativojbs.com/ccss-revela-realidad-del-trabajador-independiente/) |
+| Deducción única del 25% | Sustituye los gastos reales; no se suman | Ley 7092 art. 8 inc. s), reforma vigente desde el 1 de enero de 2026 ([Colegio de Contadores Públicos vía Delfino](https://delfino.cr/2025/12/colegio-de-contadores-publicos-reforma-a-la-ley-de-renta-permitira-deducir-25-de-ingresos-sin-comprobantes-desde-2026), [Alegra](https://blog.alegra.com/costa-rica/gastos-deducibles-del-impuesto-sobre-la-renta/)) |
+| Tramos ISR personas físicas | Exento hasta ₡6.244.000; 10% · 15% · 20% · 25% | Decreto 45333-H (sin cambios en esta revisión) |
+
+> Las cifras de la CCSS vienen de publicaciones secundarias que coinciden entre sí. Antes de declarar, confirmá la tabla oficial vigente en la [CCSS](https://www.ccss.sa.cr) o en tu sucursal.
+
+### Cambios de diciembre 2026
+
+| Qué cambió | Antes | Ahora | Por qué |
+|-----------|-------|-------|---------|
+| Topes de categorías CCSS | Cifras 2025 (₡341.227 · ₡734.217 · ₡1.468.434 · ₡2.202.651) | Cifras 2026 (ver tabla de arriba) | Actualización anual de la escala |
+| Base mínima | Una sola (₡341.228), que además superaba el tope de la categoría 1 (₡341.227) | Dos bases: SEM ₡346.789 e IVM ₡324.590 | Con la base anterior, todo el que cotizaba el mínimo caía en la categoría 2 y pagaba 9,98% en vez de 7,05% |
+| Base de la CCSS con menos de 12 meses facturados | Tarifa mensual × 12 | Bruto anual ÷ 12 (promedio del año) | La cuota se paga los 12 meses; con 10 meses de $2.000 la CCSS anual estaba inflada en unos ₡253.000 |
+| Gastos reales | Restaba la CCSS aparte, aunque el texto decía que no | Solo resta los gastos documentados | La tabla de deducciones no sumaba a la renta imponible |
+| Deducción del 25% + CCSS | Fijo en el código | Configurable con `deducciones.ccssDeducibleConFicto` (por defecto `true`) | La ley llama al 25% "deducción única"; queda listo para cambiarlo si el contador lo indica |
+| Pensión voluntaria | No se restaba del neto; la barra de distribución sumaba 110% | Se resta del neto disponible y la barra suma 100% | Es dinero que sale de tu bolsillo, aunque baje el ISR |
+| Simulador de riesgo | Aplicaba la tasa de la categoría 5 a toda la diferencia | Cuota del ingreso real menos cuota del declarado, cada una en su categoría | La sanción estimada salía inflada para ingresos bajos y medios |
 
 ---
 
@@ -111,6 +135,8 @@ La CCSS utiliza un sistema de **categorías progresivas** basadas en el ingreso 
 | **Cat. 3** | ₡746.186 – ₡1.492.369 | 6.24% | 7.53% | **13.77%** |
 | **Cat. 4** | ₡1.492.370 – ₡2.238.554 | 8.02% | 7.98% | **16.00%** |
 | **Cat. 5** | Más de ₡2.238.554 | 10.69% | 8.42% | **19.11%** |
+
+**Base de cálculo**: el ingreso mensual de referencia es el bruto del año dividido entre 12. Si facturás 12 meses, es tu tarifa mensual; si facturás menos, baja, porque la cuota se paga todos los meses. La calculadora usa el bruto y no el neto: el reglamento habla de ingreso neto, pero cuando el contrato está en dólares la CCSS suele pedirlo y cotizar sobre el monto bruto.
 
 #### 🏥 SEM - Seguro de Enfermedad y Maternidad
 
@@ -150,6 +176,7 @@ Si tu ingreso mensual de referencia es menor, la CCSS cobra cada seguro sobre su
 **Sanciones por subdeclaración (Art. 44 Ley Constitutiva CCSS)**:
 - Multa fija: 3 salarios base (₡1.386.600 en 2026)
 - Cuotas omitidas retroactivas con intereses moratorios (8.52% anual)
+- El simulador calcula las cuotas omitidas como la cuota del ingreso real menos la cuota del monto declarado, cada una con su categoría y sus bases mínimas, por 12 meses
 - TRIBU-CR cruza automáticamente: facturación electrónica + D-101 Hacienda + reportes CCSS
 
 ---
@@ -196,11 +223,13 @@ Tasa efectiva: 9.59%
 La renta neta se calcula como:
 
 ```
-Renta Neta = Ingreso Bruto Anual 
-           - Deducciones permitidas 
+Renta Neta = Ingreso Bruto Anual
+           - Deducción del 25% o gastos reales documentados
            - Pensión voluntaria (si aplica)
-           - CCSS anual (si usás deducción ficta)
+           - CCSS anual (solo con el 25% y si ccssDeducibleConFicto = true)
 ```
+
+**Ingreso neto disponible** = Ingreso Bruto Anual − CCSS − ISR − aporte a pensión voluntaria. El aporte a pensión baja el ISR, pero sale de tu bolsillo, por eso también se resta del neto.
 
 #### 📝 Deducciones Permitidas (Art. 8 Ley 7092)
 
@@ -210,13 +239,13 @@ Tenés dos opciones (no se pueden combinar):
 - Podés deducir automáticamente el **25% del ingreso bruto**
 - No necesitás facturas ni comprobantes
 - Es la opción más simple y común para servicios digitales
-- **Adicional**: Si usás esta opción, podés deducir también la CCSS anual completa
+- **Adicional**: la calculadora también resta la CCSS anual completa. La ley llama al 25% "deducción única", así que confirmalo con tu contador; se apaga con `ccssDeducibleConFicto: false` en `fiscal.config.json`
 
 **Opción 2: Gastos Reales Documentados**
 - Deducís el monto exacto de tus gastos con facturas electrónicas
 - Incluye: equipo, software, internet, contador, alquiler de oficina, etc.
 - Útil si tus gastos superan el 25% del bruto
-- **No podés** deducir la CCSS adicional si usás esta opción
+- La CCSS **no se suma aparte**: si aplica, incluila dentro de tus gastos documentados
 
 
 
@@ -238,6 +267,7 @@ Si aportás a un **Régimen Voluntario de Pensiones (RVP)** en una Operadora de 
 - **Deducible**: Hasta el **10% del ingreso bruto anual**
 - **Operadoras**: BAC Pensiones, BCR Pensiones, BN Vital, Popular Pensiones, etc.
 - **Beneficio**: Reduce la renta neta imponible antes de aplicar los tramos ISR
+- **En la calculadora**: el aporte (10% del bruto) se resta de la base del ISR y también del neto disponible, porque es dinero que apartás
 - **Importante**: Como TI no tenés ROP (requiere patrono), el RVP es tu mejor herramienta para complementar la pensión IVM
 
 #### 📅 Declaración y Pago
@@ -491,19 +521,23 @@ Define los 4 regímenes soportados y sus características.
 
 ```json
 "ccss": {
-  "baseMinimaContribucion": 341228,
+  "baseMinimaContribucion": 346789,
+  "baseMinimaIVM": 324590,
   "salarioBase2026": 462200,
   "tasaInteresesMoratorios": 0.0852,
   "categorias": [
     {
       "cat": 1,
-      "max": 341227,
+      "max": 346789,
       "ivm26": 0.0416,
       "sem": 0.0289
     }
   ]
 }
 ```
+
+- `baseMinimaContribucion`: base mínima de SEM (salud). También es el tope de la categoría 1.
+- `baseMinimaIVM`: base mínima de IVM (pensión). Desde 2026 es distinta a la de SEM.
 
 **Importante**: Las tasas están en formato decimal:
 - `0.0416` = 4.16% (IVM afiliado categoría 1)
@@ -586,12 +620,14 @@ Montos anuales en colones que se **restan directamente del ISR calculado**.
 ```json
 "deducciones": {
   "pctFicto": 0.25,
+  "ccssDeducibleConFicto": true,
   "pctPensionVoluntariaMaximo": 0.10,
   "ccssObreroEstimado": 0.0983
 }
 ```
 
 - `pctFicto`: Porcentaje de deducción ficta (0.25 = 25%)
+- `ccssDeducibleConFicto`: si es `true`, con el 25% también se resta la CCSS anual de la base del ISR
 - `pctPensionVoluntariaMaximo`: Máximo deducible de pensión voluntaria (0.10 = 10% del bruto)
 - `ccssObreroEstimado`: Tasa CCSS obrero estimada para cálculo de gastos reales (0.0983 = 9.83%)
 
@@ -642,7 +678,7 @@ Define los rangos y valores por defecto de cada slider en la UI.
    ```json
    "_version": "2027.1",
    "_fuentes": {
-     "ccss": "Decreto N°XXXXX-MTSS, Gaceta N°XXX, fecha",
+     "ccss": "Escala contributiva CCSS 2027 (fuente y fecha)",
      "isr": "Decreto XXXXX-H (Tramos ISR 2027)"
    }
    ```
@@ -651,7 +687,7 @@ Define los rangos y valores por defecto de cada slider en la UI.
    - Categorías CCSS: `max`, `ivm26`, `sem`
    - Tramos ISR: `desde`, `hasta`, `tasa`
    - Créditos: `porHijo`, `porConyuge`
-   - Base mínima: `baseMinimaContribucion`
+   - Bases mínimas: `baseMinimaContribucion` (SEM) y `baseMinimaIVM` (IVM). Revisá que el tope de la categoría 1 (`max`) sea igual a la base mínima de SEM
    - Salario base: `salarioBase2027`
 
 5. **Verificar tipos TypeScript**:
@@ -773,7 +809,20 @@ fP(rate) → "19.11%"
 
 ### Testing
 
-Actualmente el proyecto no tiene tests automatizados, pero la arquitectura está diseñada para facilitar testing:
+Actualmente el proyecto no tiene tests automatizados en el repositorio. En la revisión de diciembre 2026 se corrieron estos casos contra el código real de `useFiscalCalculator` y `getCat` (29 en total):
+
+| Caso | Resultado esperado |
+|------|--------------------|
+| Ingreso de referencia ₡346.789 / ₡346.790 | Categoría 1 / categoría 2 |
+| ₡746.185 / ₡746.186 · ₡1.492.369 / ₡1.492.370 · ₡2.238.554 / ₡2.238.555 | Cambio de categoría exacto en cada tope |
+| Ingreso de ₡200.000 al mes | Cuota mínima: ₡346.789 × 2,89% + ₡324.590 × 4,16% = ₡23.525 |
+| ₡1.000.000 al mes, 12 meses, deducción 25% | CCSS 13,77%; ISR sobre 12M − 3M − CCSS anual; neto = bruto − CCSS − ISR |
+| $2.000 al mes, 10 meses, TC ₡460 | Referencia ₡766.667 al mes, categoría 3 |
+| Gastos reales de ₡2.000.000 | ISR sobre ₡10.000.000; las filas de deducción suman a la renta imponible |
+| Pensión voluntaria activa | El neto baja el 10% del bruto; la barra de distribución suma 100% |
+| Régimen mixto: salario ₡9.600.000 + honorarios ₡5.000.000 | ISR ₡500.000 |
+
+La arquitectura está diseñada para facilitar testing:
 
 - **Utils**: Funciones puras, fáciles de testear
 - **Hooks**: Pueden testearse con `@testing-library/react-hooks`
